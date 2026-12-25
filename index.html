@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صدقة جارية | المغفور له عطيه محمد عبده عطيه</title>
+  <meta name="description" content="صفحة صدقة جارية على روح المغفور له بإذن الله تعالى عطيه محمد عبده عطيه - إذاعة القرآن الكريم، الأذكار، السبحة الإلكترونية، وكارت QR للطباعة." />
+  <meta name="theme-color" content="#0b3b34" />
+
+  <!-- الخطوط العربية: Cairo للواجهات و Amiri للأدعية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- مكتبة Tailwind CSS للتنسيق المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- مكتبة توليد QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#0b3b34',
+            emeraldMid: '#0f4c42',
+            emeraldLight: '#146054',
+            goldPrimary: '#d4af37',
+            goldLight: '#e0c16d',
+            goldSoft: '#f6eccb',
+            creamBg: '#f6f7f5'
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            amiri: ['Amiri', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f4f6f4;
+      color: #16302b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* خلفية إسلامية هندسية خفيفة للبطاقة الرئيسية */
+    .islamic-pattern {
+      background-color: #0b3b34;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(224, 193, 109, 0.08) 0%, transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0, rgba(255, 255, 255, 0.015) 2px, transparent 2px, transparent 14px);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #e0c16d 0%, #d4af37 100%);
+      color: #0b3b34;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .gold-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* تأثير النبض للعداد عند التسبيح */
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .counter-pop {
+      animation: pop 0.18s ease-out;
+    }
+
+    /* شريط التمرير الأفقي لأزرار الأذكار */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* تنسيقات الطباعة لطباعة كارت الـ QR فقط */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-qr-card,
+      #printable-qr-card * {
+        visibility: visible !important;
+      }
+      #printable-qr-card {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        max-width: 480px;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 3px solid #d4af37 !important;
+        padding: 32px !important;
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- صندوق الرسائل المخصص (بديل alert) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-emeraldDeep text-white px-5 py-3 rounded-2xl shadow-2xl border border-goldPrimary/50 text-sm font-semibold opacity-0 pointer-events-none transition-all duration-300 text-center max-w-[90vw]">
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-40 bg-emeraldDeep/95 backdrop-blur-md border-b border-goldPrimary/25 px-4 py-3 no-print">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <button id="installBtn" class="gold-btn text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 whitespace-nowrap">
+        <span>📲</span>
+        <span>تثبيت كتطبيق</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 bg-white/10 border border-goldPrimary/35 text-goldSoft text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
+        <span>صدقة جارية مستمرة</span>
+        <span class="text-white">🤍</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-5 space-y-6">
+
+    <!-- 1. بطاقة الإهداء الرئيسية (Hero Tribute Card) -->
+    <section class="islamic-pattern rounded-[2rem] p-6 text-center text-white shadow-2xl border border-goldPrimary/25 relative overflow-hidden">
+      <!-- إطار الصورة الدائرية -->
+      <div class="relative mx-auto w-36 h-36 sm:w-40 sm:h-40 rounded-full p-1.5 bg-gradient-to-tr from-goldPrimary via-goldLight to-goldPrimary shadow-xl mb-5">
+        <div class="w-full h-full rounded-full overflow-hidden bg-emeraldMid flex items-center justify-center relative">
+          <!-- الصورة الرسمية: ضع photo.jpg في نفس المجلد على GitHub -->
+          <img id="portraitImg" src="photo.jpg" alt="عطيه محمد عبده عطيه"
+               class="w-full h-full object-cover"
+               onerror="this.classList.add('hidden'); document.getElementById('portraitFallback').classList.remove('hidden');" />
+          <!-- بديل أنيق إذا لم تُضف الصورة بعد -->
+          <div id="portraitFallback" class="hidden w-full h-full flex flex-col items-center justify-center text-goldLight/90 p-2">
+            <svg class="w-16 h-16 opacity-90" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/>
+            </svg>
+            <span class="text-[10px] text-goldSoft/80 mt-1">أضف photo.jpg</span>
+          </div>
+        </div>
+        <!-- زر خفي/لطيف لمعاينة الصورة محلياً قبل الرفع -->
+        <label for="photoUploadInput" title="معاينة صورة محلية" class="absolute bottom-1 left-1 bg-emeraldDeep/90 hover:bg-emeraldLight text-goldLight border border-goldPrimary/50 rounded-full w-8 h-8 flex items-center justify-center cursor-pointer shadow-md text-xs transition no-print">
+          📷
+        </label>
+        <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <p class="text-goldSoft/90 text-sm sm:text-base font-medium mb-1">
+        المغفور له بإذن الله تعالى
+      </p>
+
+      <h1 class="font-amiri text-3xl sm:text-4xl font-bold text-white tracking-wide leading-snug mb-3">
+        عطيه محمد عبده عطيه
+      </h1>
+
+      <!-- شارة تاريخ الوفاة -->
+      <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-4 py-1.5 text-xs sm:text-sm text-goldSoft mb-5">
+        <span>تاريخ الوفاة: 23/12/2026</span>
+        <span class="text-goldPrimary">•</span>
+        <span>نسألكم الدعاء</span>
+      </div>
+
+      <!-- صندوق الدعاء المأثور -->
+      <div class="rounded-2xl border-2 border-dashed border-goldPrimary/60 bg-black/15 px-4 py-4 sm:px-5 sm:py-5">
+        <p class="font-amiri text-lg sm:text-xl leading-9 text-goldSoft">
+          «اللهم اجعل عن يمينه نورًا وعن شماله نورًا وافسح له في قبره، اللهم اغفر له وارحمه، وعافه واعفُ عنه، وأكرم نزله، ووسّع مدخله، واجعل قبره روضةً من رياض الجنة.»
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. أزرار التنقل السريع (4 أزرار) -->
+    <section class="grid grid-cols-2 gap-3 no-print">
+      <a href="#radio-section" class="bg-white hover:bg-goldSoft/25 border border-gray-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-center gap-2.5 text-emeraldDeep font-bold text-sm sm:text-base transition">
+        <span>إذاعة القرآن الكريم</span>
+        <span class="text-xl">📻</span>
+      </a>
+      <a href="#tasbeeh-section" class="bg-white hover:bg-goldSoft/25 border border-gray-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-center gap-2.5 text-emeraldDeep font-bold text-sm sm:text-base transition">
+        <span>الأدعية والسبحة</span>
+        <span class="text-xl">🤲</span>
+      </a>
+      <button id="openMushafBtn" class="bg-white hover:bg-goldSoft/25 border border-gray-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-center gap-2.5 text-emeraldDeep font-bold text-sm sm:text-base transition">
+        <span>المصحف كاملاً</span>
+        <span class="text-xl">📖</span>
+      </button>
+      <a href="#guestbook-section" class="bg-white hover:bg-goldSoft/25 border border-gray-200/80 rounded-2xl p-4 shadow-sm flex items-center justify-center gap-2.5 text-emeraldDeep font-bold text-sm sm:text-base transition">
+        <span>دفتر العزاء</span>
+        <span class="text-xl">🕊️</span>
+      </a>
+    </section>
+
+    <!-- 3. إذاعة القرآن الكريم (بث مباشر) -->
+    <section id="radio-section" class="bg-white rounded-3xl p-5 shadow-md border border-gray-100 no-print">
+      <div class="flex items-center justify-between gap-3">
+        <button id="radioToggleBtn" class="gold-btn px-5 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
+          <span id="radioBtnIcon">▶</span>
+          <span id="radioBtnText">استماع</span>
+        </button>
+
+        <div class="text-right flex-1">
+          <h2 class="font-bold text-emeraldDeep text-base sm:text-lg">إذاعة القرآن الكريم</h2>
+          <p class="text-xs sm:text-sm text-gray-500">بث مباشر من القاهرة ٢٤ ساعة</p>
+        </div>
+
+        <div class="w-12 h-12 rounded-2xl bg-emeraldDeep/5 flex items-center justify-center text-2xl shrink-0">
+          📻
+        </div>
+      </div>
+
+      <!-- شريط حالة التشغيل -->
+      <div id="radioStatus" class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+        <span id="radioStatusText">جاهز للتشغيل المباشر</span>
+        <span id="radioDot" class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>
+      </div>
+
+      <audio id="quranAudio" preload="none" src="https://stream.radiojar.com/8s5u5tpdtwzuv"></audio>
+    </section>
+
+    <!-- 4. السبحة الإلكترونية التفاعلية -->
+    <section id="tasbeeh-section" class="islamic-pattern rounded-[2rem] p-5 sm:p-6 text-white shadow-xl border border-goldPrimary/25 no-print">
+      <h2 class="text-center text-goldLight font-bold text-lg mb-4">السبحة الإلكترونية والأذكار</h2>
+
+      <!-- شريط اختيار الذكر -->
+      <div id="dhikrPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+        <button data-dhikr="سبحان الله وبحمده" class="dhikr-pill active whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-gradient-to-r from-goldLight to-goldPrimary text-emeraldDeep border-goldPrimary">
+          سبحان الله وبحمده
+        </button>
+        <button data-dhikr="أستغفر الله" class="dhikr-pill whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-white/10 text-goldSoft border-white/20 hover:bg-white/20">
+          أستغفر الله
+        </button>
+        <button data-dhikr="لا حول ولا قوة إلا بالله" class="dhikr-pill whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-white/10 text-goldSoft border-white/20 hover:bg-white/20">
+          لا حول ولا قوة إلا بالله
+        </button>
+        <button data-dhikr="اللهم صل وسلم على نبينا محمد" class="dhikr-pill whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-white/10 text-goldSoft border-white/20 hover:bg-white/20">
+          اللهم صل وسلم على نبينا محمد
+        </button>
+        <button data-dhikr="الحمد لله" class="dhikr-pill whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-white/10 text-goldSoft border-white/20 hover:bg-white/20">
+          الحمد لله
+        </button>
+        <button data-dhikr="الله أكبر" class="dhikr-pill whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-white/10 text-goldSoft border-white/20 hover:bg-white/20">
+          الله أكبر
+        </button>
+      </div>
+
+      <!-- الذكر الحالي والعداد -->
+      <div class="text-center mb-6">
+        <p id="currentDhikrText" class="font-amiri text-2xl sm:text-3xl font-bold text-white mb-3">
+          سبحان الله وبحمده
+        </p>
+        <div id="tasbeehCount" class="text-6xl sm:text-7xl font-extrabold text-goldLight tabular-nums leading-none drop-shadow-md">
+          0
+        </div>
+        <p class="text-xs text-goldSoft/75 mt-2">
+          إجمالي التسبيحات المحفوظة على جهازك: <span id="totalTasbeehCount" class="font-bold text-goldLight">0</span>
+        </p>
+      </div>
+
+      <!-- أزرار التسبيح والتصفير -->
+      <div class="space-y-3">
+        <button id="tasbeehTapBtn" class="gold-btn w-full py-4 rounded-2xl text-lg sm:text-xl font-extrabold flex items-center justify-center gap-2">
+          <span>اضغط للتسبيح</span>
+          <span>🤲</span>
+        </button>
+
+        <button id="tasbeehResetBtn" class="w-full py-3 rounded-2xl border border-goldPrimary/40 bg-white/5 hover:bg-white/10 text-goldSoft text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <span>↺</span>
+          <span>تصفير العداد</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. أدعية مأثورة للمتوفى -->
+    <section class="bg-white rounded-3xl p-5 shadow-md border border-gray-100 no-print">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-emeraldDeep text-base sm:text-lg">أدعية مختارة للمتوفى</h2>
+        <span class="text-xs text-goldPrimary font-semibold bg-goldSoft/40 px-3 py-1 rounded-full">انشر تؤجر</span>
+      </div>
+
+      <div class="space-y-3" id="duasList">
+        <!-- تملأ بالـ JavaScript -->
+      </div>
+    </section>
+
+    <!-- 6. دفتر العزاء والدعاء -->
+    <section id="guestbook-section" class="bg-white rounded-3xl p-5 shadow-md border border-gray-100 no-print">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xl">🕊️</span>
+        <h2 class="font-bold text-emeraldDeep text-base sm:text-lg">دفتر العزاء والدعاء</h2>
+      </div>
+      <p class="text-xs text-gray-500 mb-4">
+        اكتب دعاءً للفقيد عطيه محمد عبده عطيه (تُحفظ المشاركات حالياً محلياً على جهازك حتى ربطها بقاعدة بيانات).
+      </p>
+
+      <form id="guestbookForm" class="space-y-3 mb-5">
+        <input id="guestName" type="text" placeholder="الاسم (اختياري)"
+               class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:border-goldPrimary focus:ring-2 focus:ring-goldPrimary/20" />
+        <textarea id="guestMessage" rows="3" required placeholder="اكتب دعاءً أو كلمة طيبة للفقيد..."
+                  class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:border-goldPrimary focus:ring-2 focus:ring-goldPrimary/20 resize-none"></textarea>
+        <button type="submit" class="gold-btn w-full py-3 rounded-xl font-bold text-sm">
+          إرسال الدعاء
+        </button>
+      </form>
+
+      <div id="guestbookEntries" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+        <!-- تملأ بالـ JavaScript -->
+      </div>
+    </section>
+
+    <!-- 7. كارت الـ QR للطباعة على كروت العزاء -->
+    <section id="qr-section" class="space-y-4">
+      <div class="text-center no-print">
+        <h2 class="font-bold text-emeraldDeep text-lg">كارت الـ QR للطباعة على كروت العزاء</h2>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">
+          امسح الباركود بكاميرا الموبايل لفتح صفحة الصدقة الجارية ومشاركتها
+        </p>
+      </div>
+
+      <!-- الكارت القابل للطباعة -->
+      <div id="printable-qr-card" class="bg-white rounded-[2rem] p-6 sm:p-8 text-center border-2 border-goldPrimary shadow-lg">
+        <p class="font-amiri text-2xl font-bold text-emeraldDeep mb-2">صدقة جارية على روح</p>
+        <div class="inline-block bg-emeraldDeep text-goldSoft text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-3">
+          المغفور له بإذن الله تعالى
+        </div>
+        <h3 class="font-amiri text-3xl font-bold text-emeraldDeep mb-1">عطيه محمد عبده عطيه</h3>
+        <p class="text-sm text-gray-500 mb-5">٢٣ ديسمبر ٢٠٢٦</p>
+
+        <!-- حاوية رمز QR -->
+        <div class="mx-auto w-52 h-52 p-3 bg-white border border-gray-200 rounded-2xl flex items-center justify-center shadow-inner mb-4">
+          <div id="qrcode" class="flex items-center justify-center"></div>
+        </div>
+
+        <p class="text-sm font-semibold text-emeraldMid">امسح الكود لقراءة القرآن والدعاء</p>
+      </div>
+
+      <button id="printQrBtn" class="gold-btn w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2 no-print">
+        <span>🖨️</span>
+        <span>طباعة الكارت أو حفظه PDF</span>
+      </button>
+    </section>
+
+    <!-- تذييل الصفحة -->
+    <footer class="text-center text-xs text-gray-500 pt-4 pb-6 no-print">
+      <p>نسأل الله أن يتقبل هذه الصدقة الجارية ويجعلها في ميزان حسنات الفقيد وأهله.</p>
+    </footer>
+  </main>
+
+  <!-- نافذة المصحف الشريف -->
+  <div id="mushafModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-goldPrimary/40 relative">
+      <button id="closeMushafBtn" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+        ✕
+      </button>
+      <div class="text-center mb-5">
+        <span class="text-4xl">📖</span>
+        <h3 class="font-bold text-emeraldDeep text-xl mt-2">المصحف الشريف كاملاً</h3>
+        <p class="text-xs text-gray-500 mt-1">اختر سورة للقراءة أو تصفح المصحف كاملاً عبر موقع Quran.com الموثوق</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-5 text-sm font-semibold">
+        <a href="https://quran.com/1" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-emeraldDeep/5 hover:bg-goldSoft/40 text-emeraldDeep text-center border border-gray-100 transition">سورة الفاتحة</a>
+        <a href="https://quran.com/36" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-emeraldDeep/5 hover:bg-goldSoft/40 text-emeraldDeep text-center border border-gray-100 transition">سورة يس</a>
+        <a href="https://quran.com/67" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-emeraldDeep/5 hover:bg-goldSoft/40 text-emeraldDeep text-center border border-gray-100 transition">سورة الملك</a>
+        <a href="https://quran.com/18" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-emeraldDeep/5 hover:bg-goldSoft/40 text-emeraldDeep text-center border border-gray-100 transition">سورة الكهف</a>
+        <a href="https://quran.com/55" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-emeraldDeep/5 hover:bg-goldSoft/40 text-emeraldDeep text-center border border-gray-100 transition">سورة الرحمن</a>
+        <a href="https://quran.com/56" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-emeraldDeep/5 hover:bg-goldSoft/40 text-emeraldDeep text-center border border-gray-100 transition">سورة الواقعة</a>
+      </div>
+
+      <a href="https://quran.com" target="_blank" rel="noopener noreferrer" class="gold-btn w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+        <span>فتح المصحف الكامل</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- نافذة تعليمات التثبيت (PWA) -->
+  <div id="installModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-goldPrimary/40 relative text-center">
+      <button id="closeInstallBtn" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+        ✕
+      </button>
+      <div class="text-3xl mb-2">📲</div>
+      <h3 class="font-bold text-emeraldDeep text-lg mb-3">تثبيت الصفحة كتطبيق</h3>
+      <div class="text-right text-sm text-gray-600 space-y-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+        <p><strong>على آيفون (Safari):</strong> اضغط على زر المشاركة (Share) أسفل الشاشة، ثم اختر <em>"إضافة إلى الشاشة الرئيسية"</em>.</p>
+        <p><strong>على أندرويد (Chrome):</strong> اضغط على الثلاث نقاط أعلى الشاشة، ثم اختر <em>"تثبيت التطبيق"</em> أو <em>"الإضافة إلى الشاشة الرئيسية"</em>.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // دالة مساعدة لعرض الإشعارات الأنيقة بدلاً من alert()
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+        toast.classList.remove('opacity-100');
+      }, 2800);
+    }
+
+    // 1. معاينة صورة محلية قبل رفع photo.jpg إلى GitHub
+    const photoUploadInput = document.getElementById('photoUploadInput');
+    const portraitImg = document.getElementById('portraitImg');
+    const portraitFallback = document.getElementById('portraitFallback');
+
+    photoUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        portraitImg.src = ev.target.result;
+        portraitImg.classList.remove('hidden');
+        portraitFallback.classList.add('hidden');
+        showToast('تمت معاينة الصورة بنجاح (للحفظ الدائم ارفعها باسم photo.jpg)');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 2. زر التثبيت كتطبيق (PWA Prompt)
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    const installModal = document.getElementById('installModal');
+    const closeInstallBtn = document.getElementById('closeInstallBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('تم بدء تثبيت التطبيق على جهازك');
+        }
+        deferredPrompt = null;
+      } else {
+        installModal.classList.remove('hidden');
+        installModal.classList.add('flex');
+      }
+    });
+
+    closeInstallBtn.addEventListener('click', () => {
+      installModal.classList.add('hidden');
+      installModal.classList.remove('flex');
+    });
+
+    // 3. إذاعة القرآن الكريم (مشغل صوت مباشر)
+    const audio = document.getElementById('quranAudio');
+    const radioToggleBtn = document.getElementById('radioToggleBtn');
+    const radioBtnIcon = document.getElementById('radioBtnIcon');
+    const radioBtnText = document.getElementById('radioBtnText');
+    const radioStatusText = document.getElementById('radioStatusText');
+    const radioDot = document.getElementById('radioDot');
+    let isPlaying = false;
+
+    function updateRadioUI(state) {
+      if (state === 'loading') {
+        radioBtnIcon.textContent = '⏳';
+        radioBtnText.textContent = 'جاري الاتصال...';
+        radioStatusText.textContent = 'جاري الاتصال بالبث المباشر من القاهرة...';
+        radioDot.className = 'w-2.5 h-2.5 rounded-full bg-goldPrimary animate-pulse';
+      } else if (state === 'playing') {
+        isPlaying = true;
+        radioBtnIcon.textContent = '⏸';
+        radioBtnText.textContent = 'إيقاف';
+        radioStatusText.textContent = 'يتم الآن البث المباشر لإذاعة القرآن الكريم';
+        radioDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+      } else {
+        isPlaying = false;
+        radioBtnIcon.textContent = '▶';
+        radioBtnText.textContent = 'استماع';
+        radioStatusText.textContent = 'تم إيقاف البث مؤقتاً';
+        radioDot.className = 'w-2.5 h-2.5 rounded-full bg-gray-300';
+      }
+    }
+
+    radioToggleBtn.addEventListener('click', async () => {
+      try {
+        if (!isPlaying) {
+          updateRadioUI('loading');
+          await audio.play();
+          updateRadioUI('playing');
+        } else {
+          audio.pause();
+          updateRadioUI('paused');
+        }
+      } catch (err) {
+        updateRadioUI('paused');
+        radioStatusText.textContent = 'تعذر التشغيل التلقائي — تأكد من اتصال الإنترنت أو حاول مرة أخرى';
+        showToast('تعذر الاتصال بالبث المباشر حالياً');
+      }
+    });
+
+    // 4. السبحة الإلكترونية وحفظ العداد في localStorage
+    const STORAGE_KEY_COUNTS = 'sadaqah_atia_dhikr_counts_v1';
+    const STORAGE_KEY_TOTAL = 'sadaqah_atia_total_tasbeeh_v1';
+
+    let activeDhikr = 'سبحان الله وبحمده';
+    let dhikrCounts = JSON.parse(localStorage.getItem(STORAGE_KEY_COUNTS) || '{}');
+    let totalTasbeeh = parseInt(localStorage.getItem(STORAGE_KEY_TOTAL) || '0', 10);
+
+    const currentDhikrText = document.getElementById('currentDhikrText');
+    const tasbeehCountEl = document.getElementById('tasbeehCount');
+    const totalTasbeehEl = document.getElementById('totalTasbeehCount');
+    const tasbeehTapBtn = document.getElementById('tasbeehTapBtn');
+    const tasbeehResetBtn = document.getElementById('tasbeehResetBtn');
+    const dhikrPills = document.querySelectorAll('.dhikr-pill');
+
+    function renderTasbeeh() {
+      currentDhikrText.textContent = activeDhikr;
+      tasbeehCountEl.textContent = dhikrCounts[activeDhikr] || 0;
+      totalTasbeehEl.textContent = totalTasbeeh;
+    }
+
+    dhikrPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        dhikrPills.forEach((p) => {
+          p.className = 'dhikr-pill whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-white/10 text-goldSoft border-white/20 hover:bg-white/20';
+        });
+        pill.className = 'dhikr-pill active whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition bg-gradient-to-r from-goldLight to-goldPrimary text-emeraldDeep border-goldPrimary';
+        activeDhikr = pill.getAttribute('data-dhikr');
+        renderTasbeeh();
+      });
+    });
+
+    tasbeehTapBtn.addEventListener('click', () => {
+      dhikrCounts[activeDhikr] = (dhikrCounts[activeDhikr] || 0) + 1;
+      totalTasbeeh += 1;
+      localStorage.setItem(STORAGE_KEY_COUNTS, JSON.stringify(dhikrCounts));
+      localStorage.setItem(STORAGE_KEY_TOTAL, String(totalTasbeeh));
+      renderTasbeeh();
+
+      // تأثير النبض واهتزاز خفيف على الهواتف الداعمة
+      tasbeehCountEl.classList.remove('counter-pop');
+      void tasbeehCountEl.offsetWidth;
+      tasbeehCountEl.classList.add('counter-pop');
+      if (navigator.vibrate) navigator.vibrate(25);
+    });
+
+    tasbeehResetBtn.addEventListener('click', () => {
+      dhikrCounts[activeDhikr] = 0;
+      localStorage.setItem(STORAGE_KEY_COUNTS, JSON.stringify(dhikrCounts));
+      renderTasbeeh();
+      showToast('تم تصفير عداد هذا الذكر');
+    });
+
+    renderTasbeeh();
+
+    // 5. قائمة الأدعية المأثورة مع زر نسخ
+    const curatedDuas = [
+      'اللهم آنس وحدته، وآنس وحشته، وآنس غربته، واجعل قبره روضةً من رياض الجنة ولا تجعله حفرةً من حفر النار.',
+      'اللهم املأ قبره بالرضا والنور، والفسحة والسرور، اللهم إنه في ذمتك وحبل جوارك، فقه فتنة القبر وعذاب النار.',
+      'اللهم عامله بما أنت أهله، ولا تعامله بما هو أهله، واجزه عن الإحسان إحساناً وعن الإساءة عفواً وغفراناً.',
+      'اللهم أدخله الجنة من غير مناقشة حساب، ولا سابقة عذاب، واجعل القرآن الكريم شفيعاً له يوم القيامة.'
+    ];
+
+    const duasList = document.getElementById('duasList');
+    curatedDuas.forEach((dua) => {
+      const card = document.createElement('div');
+      card.className = 'p-4 rounded-2xl bg-emeraldDeep/[0.03] border border-gray-100 flex flex-col gap-3';
+      card.innerHTML = `
+        <p class="font-amiri text-lg leading-8 text-emeraldDeep">${dua}</p>
+        <button class="copy-dua-btn self-start text-xs font-bold text-emeraldMid bg-white border border-goldPrimary/40 hover:bg-goldSoft/40 px-3 py-1.5 rounded-full transition">
+          📋 نسخ الدعاء
+        </button>
+      `;
+      card.querySelector('.copy-dua-btn').addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = dua;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('تم نسخ الدعاء — تقبل الله منكم');
+      });
+      duasList.appendChild(card);
+    });
+
+    // 6. دفتر العزاء والدعاء (محلي في localStorage)
+    const STORAGE_KEY_GUESTBOOK = 'sadaqah_atia_guestbook_v1';
+    const defaultEntries = [
+      {
+        name: 'فاعل خير',
+        message: 'رحم الله الفقيد عطيه محمد عبده عطيه وغفر له وأسكنه فسيح جناته، وجعل قبره نوراً وسروراً.',
+        date: '٢٣ ديسمبر ٢٠٢٦'
+      }
+    ];
+
+    let guestEntries = JSON.parse(localStorage.getItem(STORAGE_KEY_GUESTBOOK) || 'null') || defaultEntries;
+    const guestbookForm = document.getElementById('guestbookForm');
+    const guestbookEntriesEl = document.getElementById('guestbookEntries');
+
+    function renderGuestbook() {
+      guestbookEntriesEl.innerHTML = '';
+      guestEntries.forEach((entry) => {
+        const item = document.createElement('div');
+        item.className = 'p-3.5 rounded-2xl bg-gray-50 border border-gray-100';
+        item.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-bold text-emeraldDeep">${entry.name}</span>
+            <span class="text-gray-400">${entry.date}</span>
+          </div>
+          <p class="text-sm text-gray-700 leading-relaxed">${entry.message}</p>
+        `;
+        guestbookEntriesEl.appendChild(item);
+      });
+    }
+
+    guestbookForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('guestName');
+      const msgInput = document.getElementById('guestMessage');
+      const message = msgInput.value.trim();
+      if (!message) return;
+
+      const name = nameInput.value.trim() || 'داعي للفقيد';
+      const today = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      guestEntries.unshift({ name, message, date: today });
+      localStorage.setItem(STORAGE_KEY_GUESTBOOK, JSON.stringify(guestEntries));
+      renderGuestbook();
+      guestbookForm.reset();
+      showToast('تم حفظ دعائك — رحم الله الفقيد');
+    });
+
+    renderGuestbook();
+
+    // 7. نافذة المصحف الشريف
+    const mushafModal = document.getElementById('mushafModal');
+    document.getElementById('openMushafBtn').addEventListener('click', () => {
+      mushafModal.classList.remove('hidden');
+      mushafModal.classList.add('flex');
+    });
+    document.getElementById('closeMushafBtn').addEventListener('click', () => {
+      mushafModal.classList.add('hidden');
+      mushafModal.classList.remove('flex');
+    });
+    mushafModal.addEventListener('click', (e) => {
+      if (e.target === mushafModal) {
+        mushafModal.classList.add('hidden');
+        mushafModal.classList.remove('flex');
+      }
+    });
+
+    // 8. توليد كارت QR تلقائياً لرابط الصفحة الحالي + زر الطباعة
+    window.addEventListener('load', () => {
+      const qrContainer = document.getElementById('qrcode');
+      const pageUrl = window.location.href;
+      try {
+        new QRCode(qrContainer, {
+          text: pageUrl,
+          width: 184,
+          height: 184,
+          colorDark: '#0b3b34',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } catch (e) {
+        // بديل احتياطي عبر واجهة QR عامة في حال تعذر تحميل المكتبة
+        qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=184x184&color=0b3b34&data=${encodeURIComponent(pageUrl)}" alt="QR Code" class="w-44 h-44" />`;
+      }
+    });
+
+    document.getElementById('printQrBtn').addEventListener('click', () => {
+      window.print();
+    });
+  </script>
+</body>
+</html>
