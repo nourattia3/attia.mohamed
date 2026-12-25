@@ -117,10 +117,32 @@
         display: none !important;
       }
     }
+    .creator-flash {
+  text-align: center;
+  margin-top: 25px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #e6c675;
+  letter-spacing: 0.5px;
+  border-top: 1px solid rgba(230, 198, 117, 0.25);
+  animation: flashGlow 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes flashGlow {
+  0% {
+    opacity: 0.35;
+    text-shadow: 0 0 2px rgba(230, 198, 117, 0.2);
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 12px rgba(230, 198, 117, 0.9), 0 0 20px rgba(255, 215, 0, 0.6);
+    transform: scale(1.02);
+  }
+}
   </style>
-</head><footer class="creator-flash">
-  تم إنشاؤه بواسطة / نورالدين عبده
-</footer>
+</head>
 <body class="min-h-screen pb-14">
 
   <!-- صندوق الرسائل المخصص (بديل alert) -->
@@ -692,5 +714,8 @@
       window.print();
     });
   </script>
+  <footer class="creator-flash">
+  تم إنشاؤه بواسطة / نورالدين عبده
+</footer>
 </body>
 </html>
